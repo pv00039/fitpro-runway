@@ -1,0 +1,105 @@
+{
+  "sections": {
+    "runway": {
+      "type": "fitpro-runway",
+      "blocks": {
+        "look_sunbeam": {
+          "type": "look",
+          "settings": {
+            "name": "Sunbeam",
+            "image": "shopify://shop_images/cutout-01-sunbeam.webp",
+            "accent": "#F6C21B",
+            "variant_colour": "Sunbeam",
+            "foot_gap": 4,
+            "pin_1_x": 49,
+            "pin_1_y": 27,
+            "pin_2_x": 50,
+            "pin_2_y": 45
+          }
+        },
+        "look_sky": {
+          "type": "look",
+          "settings": {
+            "name": "Sky",
+            "image": "shopify://shop_images/cutout-02-sky.webp",
+            "accent": "#A9D2EF",
+            "variant_colour": "Sky",
+            "foot_gap": 1.5,
+            "pin_1_x": 66,
+            "pin_1_y": 25,
+            "pin_2_x": 64,
+            "pin_2_y": 45
+          }
+        },
+        "look_evergreen": {
+          "type": "look",
+          "settings": {
+            "name": "Evergreen",
+            "image": "shopify://shop_images/cutout-03-evergreen.webp",
+            "accent": "#1F6B3F",
+            "variant_colour": "Evergreen",
+            "foot_gap": 2.5,
+            "pin_1_x": 41,
+            "pin_1_y": 27,
+            "pin_2_x": 48,
+            "pin_2_y": 45
+          }
+        },
+        "look_volt": {
+          "type": "look",
+          "settings": {
+            "name": "Volt",
+            "image": "shopify://shop_images/cutout-04-volt.webp",
+            "accent": "#B6F01E",
+            "variant_colour": "Volt",
+            "foot_gap": 3.5,
+            "pin_1_x": 60,
+            "pin_1_y": 25,
+            "pin_2_x": 58,
+            "pin_2_y": 45
+          }
+        },
+        "look_blush": {
+          "type": "look",
+          "settings": {
+            "name": "Blush",
+            "image": "shopify://shop_images/cutout-05-blush.webp",
+            "accent": "#F2A3B5",
+            "variant_colour": "Blush",
+            "foot_gap": 4,
+            "pin_1_x": 57,
+            "pin_1_y": 29,
+            "pin_2_x": 53,
+            "pin_2_y": 39
+          }
+        },
+        "look_cloud": {
+          "type": "look",
+          "settings": {
+            "name": "Cloud",
+            "image": "shopify://shop_images/cutout-06-cloud.webp",
+            "accent": "#ECEBE6",
+            "variant_colour": "Cloud",
+            "foot_gap": 1,
+            "pin_1_x": 62,
+            "pin_1_y": 27,
+            "pin_2_x": 62,
+            "pin_2_y": 47
+          }
+        }
+      },
+      "block_order": [
+        "look_sunbeam",
+        "look_sky",
+        "look_evergreen",
+        "look_volt",
+        "look_blush",
+        "look_cloud"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "runway"
+  ]
+}

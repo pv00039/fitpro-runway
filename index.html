@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Runway — FITPRO Active</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tint" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="FITPRO Active home">
+      <span class="brand-mark">FITPRO</span><span class="brand-sub">ACTIVE</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Shop</a>
+      <a href="#">Sets</a>
+      <a href="#" aria-current="page">Runway</a>
+      <a href="#">About</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <button class="icon-btn" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.8 4.2-5.6 7.5-5.6s6.2 1.8 7.5 5.6"/></svg></button>
+      <button class="icon-btn bag-btn" id="bagBtn" aria-label="Bag, 0 items">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>
+        <span class="bag-count" id="bagCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Runway — The Sculpt Set</p>
+      <h1>Try the <em>Look.</em></h1>
+      <p class="lede">Six colourways, styled head to toe. Tap a pin to shop the piece.</p>
+    </section>
+
+    <section class="stage" id="stage" aria-roledescription="carousel" aria-label="Looks">
+      <div class="track" id="track"></div>
+      <button class="focus-close" id="focusClose" aria-label="Close look view">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <p class="pin-hint" id="pinHint">Tap a pin to shop the piece</p>
+    </section>
+
+    <section class="timeline" aria-label="Look navigation">
+      <button class="arrow" id="prevBtn" aria-label="Previous look"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+      <ol class="segments" id="segments"></ol>
+      <button class="play" id="playBtn" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" class="i-pause"><path d="M9 6v12M15 6v12"/></svg><svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+      <button class="arrow" id="nextBtn" aria-label="Next look"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+    </section>
+
+    <section class="shop" aria-label="Shop this look">
+      <div class="shop-head">
+        <h2 id="shopTitle">Sunbeam</h2>
+        <span class="shop-count">3 pieces</span>
+      </div>
+      <div class="shop-row" id="shopRow"></div>
+    </section>
+  </main>
+
+  <!-- product sheet -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <button class="sheet-close" id="sheetClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="sheet-top">
+      <div class="sheet-thumb"><img id="sheetImg" alt="" /></div>
+      <div>
+        <h3 id="sheetName">Sculpt Sports Bra</h3>
+        <p class="sheet-price" id="sheetPrice">$48.00</p>
+        <p class="sheet-desc" id="sheetDesc"></p>
+      </div>
+    </div>
+    <div class="field">
+      <p class="label">Colour: <span id="sheetColour">Sunbeam</span></p>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="field">
+      <p class="label">Size <span class="muted" id="sizeNote"></span></p>
+      <div class="sizes" id="sizes"></div>
+    </div>
+    <button class="cta" id="addBtn" disabled>Select a size</button>
+  </aside>
+
+  <!-- cart drawer -->
+  <aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+    <div class="cart-head">
+      <h3 id="cartTitle">Bag <span id="cartQty">(0)</span></h3>
+      <button class="sheet-close static" id="cartClose" aria-label="Close bag"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="ship">
+      <p id="shipMsg">Spend $100.00 more for free shipping</p>
+      <div class="ship-bar"><span id="shipFill"></span></div>
+    </div>
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="cart-foot">
+      <div class="total"><span>Estimated total</span><strong id="cartTotal">$0.00 USD</strong></div>
+      <p class="fine">Taxes and shipping calculated at checkout.</p>
+      <button class="cta" id="checkoutBtn">Check out</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

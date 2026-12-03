@@ -1,0 +1,309 @@
+{%- comment -%}
+  FITPRO Runway — "Try the Look"
+  A carousel of cut-out looks with shoppable pins, a size sheet and an
+  AJAX bag drawer that talks to the real Shopify cart.
+  Each "Look" block: a cut-out image + up to 3 linked products.
+{%- endcomment -%}
+
+{{ 'fitpro-runway.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'fitpro-runway.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign look_count = section.blocks.size
+  assign autoplay_ms = section.settings.autoplay_seconds | times: 1000
+  assign threshold_cents = section.settings.free_shipping_threshold | times: 100
+-%}
+
+<section
+  class="fr"
+  id="fr-{{ section.id }}"
+  data-fr
+  style="--fr-bg: {{ section.settings.background }}; --fr-card-h: {{ section.settings.card_height }}vh;"
+>
+  <div class="fr-tint" aria-hidden="true"></div>
+
+  <div class="fr-intro page-width">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="fr-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    <h2 class="fr-title">
+      {{- section.settings.heading | escape }}
+      {% if section.settings.heading_accent != blank %}<em>{{ section.settings.heading_accent | escape }}</em>{% endif -%}
+    </h2>
+    {%- if section.settings.subheading != blank -%}
+      <p class="fr-lede">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- if look_count == 0 -%}
+    <p class="fr-empty page-width">Add a Look block in the theme editor to start the runway.</p>
+  {%- else -%}
+    <div class="fr-stage" data-fr-stage aria-roledescription="carousel" aria-label="{{ section.settings.heading | escape }}">
+      <div class="fr-track" data-fr-track>
+        {%- for block in section.blocks -%}
+          {%- assign look_name = block.settings.name | default: 'Look' -%}
+          <div
+            class="fr-look"
+            data-fr-look
+            data-index="{{ forloop.index0 }}"
+            role="group"
+            aria-roledescription="slide"
+            aria-label="Look {{ forloop.index }} of {{ look_count }}: {{ look_name | escape }}"
+            style="--foot: {{ block.settings.foot_gap }}%;"
+            {{ block.shopify_attributes }}
+          >
+            <div class="fr-frame">
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1100
+                  | image_tag:
+                    widths: '360, 540, 720, 1100',
+                    sizes: '(min-width: 750px) 360px, 55vw',
+                    loading: 'lazy',
+                    draggable: 'false',
+                    alt: block.settings.image.alt | default: look_name
+                }}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'fr-placeholder' }}
+              {%- endif -%}
+            </div>
+
+            {%- if block.settings.product_1 != blank -%}
+              <button type="button" class="fr-pin" data-fr-pin="0" style="--px: {{ block.settings.pin_1_x }}%; --py: {{ block.settings.pin_1_y }}%; --i: 0;" aria-label="Shop {{ block.settings.product_1.title | escape }}">
+                1<span class="fr-pin-label">{{ block.settings.product_1.title | escape }} · {{ block.settings.product_1.price | money }}</span>
+              </button>
+            {%- endif -%}
+            {%- if block.settings.product_2 != blank -%}
+              <button type="button" class="fr-pin" data-fr-pin="1" style="--px: {{ block.settings.pin_2_x }}%; --py: {{ block.settings.pin_2_y }}%; --i: 1;" aria-label="Shop {{ block.settings.product_2.title | escape }}">
+                2<span class="fr-pin-label">{{ block.settings.product_2.title | escape }} · {{ block.settings.product_2.price | money }}</span>
+              </button>
+            {%- endif -%}
+
+            <span class="fr-tag">{{ forloop.index | prepend: '0' | slice: -2, 2 }} — {{ look_name | escape }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+      <button type="button" class="fr-focus-close" data-fr-focus-close aria-label="Close look view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <p class="fr-hint">Tap a pin to shop the piece</p>
+    </div>
+
+    <div class="fr-timeline page-width">
+      <button type="button" class="fr-arrow" data-fr-prev aria-label="Previous look">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+      </button>
+      <ol class="fr-segments">
+        {%- for block in section.blocks -%}
+          <li class="fr-seg" data-fr-seg="{{ forloop.index0 }}">
+            <div class="fr-bar"><span></span></div>
+            <div class="fr-meta">
+              <span class="fr-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+              <span class="fr-name">{{ block.settings.name | escape }}</span>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ol>
+      <button type="button" class="fr-play" data-fr-play aria-label="Pause slideshow">
+        <svg viewBox="0 0 24 24" class="fr-i-pause" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+        <svg viewBox="0 0 24 24" class="fr-i-play" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      </button>
+      <button type="button" class="fr-arrow" data-fr-next aria-label="Next look">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    {%- if section.settings.show_shop_row -%}
+      <div class="fr-shop page-width">
+        <div class="fr-shop-head">
+          <h3 data-fr-shop-title></h3>
+          <span class="fr-shop-count" data-fr-shop-count></span>
+        </div>
+        <div class="fr-shop-row" data-fr-shop-row></div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- comment -%} Product sheet {%- endcomment -%}
+  <div class="fr-scrim" data-fr-scrim></div>
+  <div class="fr-sheet" data-fr-sheet role="dialog" aria-modal="true" aria-label="Choose options" hidden>
+    <div class="fr-grabber" aria-hidden="true"></div>
+    <button type="button" class="fr-x" data-fr-sheet-close aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="fr-sheet-top">
+      <div class="fr-thumb fr-thumb--lg"><img data-fr-sheet-img alt="" width="84" height="105"></div>
+      <div>
+        <h3 class="fr-sheet-name" data-fr-sheet-name></h3>
+        <p class="fr-sheet-price" data-fr-sheet-price></p>
+        <p class="fr-sheet-desc" data-fr-sheet-desc></p>
+        <a class="fr-sheet-link" data-fr-sheet-link href="#">View full details</a>
+      </div>
+    </div>
+    <div class="fr-field" data-fr-colour-field>
+      <p class="fr-label"><span data-fr-colour-label>Colour</span>: <span class="fr-muted" data-fr-colour-value></span></p>
+      <div class="fr-swatches" data-fr-swatches></div>
+    </div>
+    <div class="fr-field" data-fr-size-field>
+      <p class="fr-label"><span data-fr-size-label>Size</span> <span class="fr-muted">{{ section.settings.size_note | escape }}</span></p>
+      <div class="fr-sizes" data-fr-sizes></div>
+    </div>
+    <button type="button" class="fr-cta" data-fr-add disabled>Select a size</button>
+  </div>
+
+  {%- comment -%} Bag drawer (reads the real cart) {%- endcomment -%}
+  <div class="fr-cart" data-fr-cart role="dialog" aria-modal="true" aria-label="Bag" hidden>
+    <div class="fr-cart-head">
+      <h3>Bag <span class="fr-muted" data-fr-cart-qty>(0)</span></h3>
+      <button type="button" class="fr-x fr-x--static" data-fr-cart-close aria-label="Close bag">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    {%- if section.settings.free_shipping_threshold > 0 -%}
+      <div class="fr-ship">
+        <p data-fr-ship-msg></p>
+        <div class="fr-ship-bar"><span data-fr-ship-fill></span></div>
+      </div>
+    {%- endif -%}
+    <ul class="fr-cart-list" data-fr-cart-list></ul>
+    <div class="fr-cart-foot">
+      <div class="fr-total"><span>Estimated total</span><strong data-fr-cart-total></strong></div>
+      <p class="fr-fine">Taxes and shipping calculated at checkout.</p>
+      <a class="fr-cta" href="{{ routes.root_url | append: '/checkout' | replace: '//', '/' }}" data-fr-checkout>Check out</a>
+      <a class="fr-cart-link" href="{{ routes.cart_url }}">View bag</a>
+    </div>
+  </div>
+
+  <div class="fr-toast" data-fr-toast role="status" aria-live="polite"></div>
+
+  {%- comment -%} Data for the script: looks, their products and variants {%- endcomment -%}
+  <script type="application/json" data-fr-data>
+    {
+      "autoplayMs": {{ autoplay_ms | json }},
+      "freeShippingCents": {{ threshold_cents | json }},
+      "currency": {{ cart.currency.iso_code | json }},
+      "locale": {{ request.locale.iso_code | json }},
+      "cartAddUrl": {{ routes.cart_add_url | append: '.js' | json }},
+      "cartUrl": {{ routes.cart_url | append: '.js' | json }},
+      "cartChangeUrl": {{ routes.cart_change_url | append: '.js' | json }},
+      "looks": [
+        {%- for block in section.blocks -%}
+          {
+            "name": {{ block.settings.name | json }},
+            "color": {{ block.settings.accent | json }},
+            "colorValue": {{ block.settings.variant_colour | default: block.settings.name | json }},
+            "image": {% if block.settings.image != blank %}{{ block.settings.image | image_url: width: 720 | json }}{% else %}null{% endif %},
+            "pins": [[{{ block.settings.pin_1_x }}, {{ block.settings.pin_1_y }}], [{{ block.settings.pin_2_x }}, {{ block.settings.pin_2_y }}]],
+            "products": [
+              {%- assign picks = '' -%}
+              {%- for n in (1..3) -%}
+                {%- liquid
+                  case n
+                    when 1
+                      assign p = block.settings.product_1
+                    when 2
+                      assign p = block.settings.product_2
+                    else
+                      assign p = block.settings.product_3
+                  endcase
+                -%}
+                {%- if p != blank -%}
+                  {%- unless picks == '' -%},{%- endunless -%}
+                  {%- assign picks = picks | append: 'x' -%}
+                  {
+                    "slot": {{ n | minus: 1 }},
+                    "id": {{ p.id }},
+                    "title": {{ p.title | json }},
+                    "url": {{ p.url | json }},
+                    "desc": {{ p.description | strip_html | strip_newlines | truncatewords: 24 | json }},
+                    "image": {% if p.featured_image %}{{ p.featured_image | image_url: width: 300 | json }}{% else %}null{% endif %},
+                    "options": {{ p.options | json }},
+                    "variants": [
+                      {%- for v in p.variants -%}
+                        {
+                          "id": {{ v.id }},
+                          "price": {{ v.price }},
+                          "available": {{ v.available }},
+                          "options": {{ v.options | json }},
+                          "image": {% if v.image %}{{ v.image | image_url: width: 300 | json }}{% else %}null{% endif %}
+                        }{%- unless forloop.last -%},{%- endunless -%}
+                      {%- endfor -%}
+                    ]
+                  }
+                {%- endif -%}
+              {%- endfor -%}
+            ]
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "FITPRO Runway",
+  "tag": "div",
+  "class": "section-fr",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Runway — The Sculpt Set" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Try the" },
+    { "type": "text", "id": "heading_accent", "label": "Heading accent (italic)", "default": "Look." },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Six colourways, styled head to toe. Tap a pin to shop the piece." },
+    { "type": "header", "content": "Runway" },
+    { "type": "color", "id": "background", "label": "Background", "default": "#F2F1EE" },
+    { "type": "range", "id": "card_height", "label": "Model height", "min": 40, "max": 80, "step": 2, "unit": "vh", "default": 66 },
+    { "type": "range", "id": "autoplay_seconds", "label": "Seconds per look", "min": 3, "max": 12, "step": 0.5, "unit": "s", "default": 5.5 },
+    { "type": "checkbox", "id": "show_shop_row", "label": "Show 'shop the look' row", "default": true },
+    { "type": "header", "content": "Shopping" },
+    { "type": "text", "id": "size_note", "label": "Size note", "default": "— model wears S" },
+    {
+      "type": "range", "id": "free_shipping_threshold", "label": "Free shipping threshold",
+      "info": "In your store currency. Set to 0 to hide the progress bar.",
+      "min": 0, "max": 300, "step": 5, "default": 100
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Look name", "default": "Sunbeam" },
+        { "type": "image_picker", "id": "image", "label": "Cut-out image", "info": "Transparent PNG/WebP of the model, cropped to the same frame as the other looks." },
+        { "type": "color", "id": "accent", "label": "Accent colour", "default": "#F6C21B" },
+        {
+          "type": "text", "id": "variant_colour", "label": "Variant colour value",
+          "info": "The product's colour option value to pre-select (e.g. Sunbeam). Leave blank to use the look name."
+        },
+        { "type": "range", "id": "foot_gap", "label": "Floor shadow offset", "info": "Raise if the shadow sits below the shoes.", "min": 0, "max": 10, "step": 0.5, "unit": "%", "default": 2 },
+        { "type": "header", "content": "Pin 1 (top)" },
+        { "type": "product", "id": "product_1", "label": "Product" },
+        { "type": "range", "id": "pin_1_x", "label": "Left", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "pin_1_y", "label": "Top", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 27 },
+        { "type": "header", "content": "Pin 2 (bottom)" },
+        { "type": "product", "id": "product_2", "label": "Product" },
+        { "type": "range", "id": "pin_2_x", "label": "Left", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "pin_2_y", "label": "Top", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 45 },
+        { "type": "header", "content": "Extra (shop row only)" },
+        { "type": "product", "id": "product_3", "label": "Set / bundle product" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FITPRO Runway",
+      "blocks": [
+        { "type": "look", "settings": { "name": "Sunbeam",   "accent": "#F6C21B", "foot_gap": 4,   "pin_1_x": 49, "pin_1_y": 27, "pin_2_x": 50, "pin_2_y": 45 } },
+        { "type": "look", "settings": { "name": "Sky",       "accent": "#A9D2EF", "foot_gap": 1.5, "pin_1_x": 66, "pin_1_y": 25, "pin_2_x": 64, "pin_2_y": 45 } },
+        { "type": "look", "settings": { "name": "Evergreen", "accent": "#1F6B3F", "foot_gap": 2.5, "pin_1_x": 41, "pin_1_y": 27, "pin_2_x": 48, "pin_2_y": 45 } },
+        { "type": "look", "settings": { "name": "Volt",      "accent": "#B6F01E", "foot_gap": 3.5, "pin_1_x": 60, "pin_1_y": 25, "pin_2_x": 58, "pin_2_y": 45 } },
+        { "type": "look", "settings": { "name": "Blush",     "accent": "#F2A3B5", "foot_gap": 4,   "pin_1_x": 57, "pin_1_y": 29, "pin_2_x": 53, "pin_2_y": 39 } },
+        { "type": "look", "settings": { "name": "Cloud",     "accent": "#ECEBE6", "foot_gap": 1,   "pin_1_x": 62, "pin_1_y": 27, "pin_2_x": 62, "pin_2_y": 47 } }
+      ]
+    }
+  ]
+}
+{% endschema %}
