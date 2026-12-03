@@ -1,4 +1,4 @@
-﻿# FITPRO Active — "Try the Look" runway
+# FITPRO Active — "Try the Look" runway
 
 A shoppable runway for the FITPRO Active Sculpt Set: cut-out models in a carousel,
 numbered pins on each garment, a colour/size sheet and a bag drawer.
